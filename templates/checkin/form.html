@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Check-in — MoodMate{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+  <h2>How are you feeling today? 💭</h2>
+  <p style="color: #666; font-size: 1.05rem;">
+    Take a quiet moment to rate these 5 questions for {{ today|date:"F j, Y" }}.
+  </p>
+</div>
+
+<form method="POST" id="checkinForm">
+  {% csrf_token %}
+
+  {% for q in questions %}
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: 800; font-size: 0.85rem; color: var(--sky); text-transform: uppercase;">
+          Question {{ forloop.counter }} of 5 &bull; {{ q.dimension }}
+        </span>
+      </div>
+
+      <h3 style="margin: 6px 0 16px 0; font-size: 1.35rem;">
+        {{ q.text }}
+      </h3>
+
+      <div class="rating-group">
+        {% for score, emo in emoji_choices %}
+          <label class="rating-option">
+            <input type="radio" name="question_{{ q.id }}" value="{{ score }}" required>
+            <div class="rating-label">
+              <span class="emoji-span">{{ emo }}</span>
+              <span class="star-fallback">&#9734;</span>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div style="text-align: center; margin: 36px 0 50px 0;">
+    <button type="submit" class="btn btn-primary" style="font-size: 1.15rem; padding: 14px 40px;">
+      Submit My Daily Check-in 🚀
+    </button>
+  </div>
+</form>
+{% endblock %}

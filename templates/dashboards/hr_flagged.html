@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Flagged List — MoodMate{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <div>
+    <h2 style="margin: 0;">Anonymous Flagged List 🚩</h2>
+    {% if group %}
+      <p style="color: #666; margin: 4px 0 0 0;">Scoped exclusively to <strong>{{ group.name }}</strong></p>
+    {% endif %}
+  </div>
+  <a href="{% url 'hr_dashboard' %}" class="btn" style="background: #EEE;">&larr; Back to Overview</a>
+</div>
+
+{% if k_anonymity_blocked %}
+  <div class="card" style="text-align: center;">
+    <h3>Privacy Guard Active 🛡️</h3>
+    <p>Group size is under 3 members. Flagged individual items are hidden to protect privacy.</p>
+  </div>
+{% elif not flagged_list %}
+  <div class="card" style="text-align: center; padding: 40px;">
+    <div style="font-size: 3rem;">🎉</div>
+    <h3>All Clean!</h3>
+    <p style="color: #777;">No employees in your group have recent red or amber flags.</p>
+  </div>
+{% else %}
+  <div class="card">
+    <p style="color: #666; font-size: 0.95rem; margin-top: 0;">
+      <em>Note: Names and personal responses are strictly hidden. If an employee seems in distress, you can silently refer them to the Medical team below.</em>
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Anonymous ID</th>
+          <th>Latest Risk</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in flagged_list %}
+          <tr>
+            <td style="font-weight: 700;">{{ item.short_code }}</td>
+            <td>
+              <span class="badge badge-{{ item.latest_risk }}">{{ item.latest_risk }}</span>
+            </td>
+            <td>{{ item.latest_date|date:"M d, Y" }}</td>
+            <td>
+              <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;" onclick="openReferModal('{{ item.emp_id }}', '{{ item.short_code }}')">
+                Refer to Medical 🩺
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<!-- Silent Referral Modal -->
+<div id="referModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
+  <div class="card" style="max-width: 480px; width: 90%; margin: 0;">
+    <h3 style="margin-top: 0;" id="modalTitle">Refer Employee</h3>
+    <p style="font-size: 0.9rem; color: #666;">
+      This referral is <strong>silent</strong>: no notification is sent to the employee. Only the Medical team will see this alert.
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="employee_id" id="modalEmployeeId">
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 700; font-size: 0.9rem;">Reason for Referral</label>
+        <textarea name="reason" rows="3" placeholder="e.g. Employee reported high workload stress or sustained red scores..." required></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn" style="background: #E0E0E0;" onclick="closeReferModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Send Silent Referral</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function openReferModal(empId, shortCode) {
+    document.getElementById('modalEmployeeId').value = empId;
+    document.getElementById('modalTitle').innerText = 'Refer ' + shortCode + ' to Medical';
+    const modal = document.getElementById('referModal');
+    modal.style.display = 'flex';
+  }
+  function closeReferModal() {
+    document.getElementById('referModal').style.display = 'none';
+  }
+</script>
+{% endblock %}

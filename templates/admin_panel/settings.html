@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}System Settings — Admin{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <div>
+    <h2 style="margin: 0;">Global Wellbeing Settings ⚙️</h2>
+    <p style="color: #666; margin: 4px 0 0 0;">Thresholds, auto-alert triggers, and emoji definitions.</p>
+  </div>
+  <div>
+    <a href="{% url 'admin_users' %}" class="btn" style="background: white;">Manage Users</a>
+    <a href="{% url 'admin_groups' %}" class="btn" style="background: white;">Manage Groups</a>
+  </div>
+</div>
+
+<div class="card" style="max-width: 650px;">
+  <form method="POST">
+    {% csrf_token %}
+
+    <div style="margin-bottom: 18px;">
+      <label style="font-weight: 700;">Red Threshold (Score &lt; X is Red)</label>
+      <input type="number" name="red_threshold" value="{{ setting.red_threshold }}" min="1" max="100" required>
+      <small style="color: #777;">Default: 40</small>
+    </div>
+
+    <div style="margin-bottom: 18px;">
+      <label style="font-weight: 700;">Amber Threshold (Score &lt; X is Amber)</label>
+      <input type="number" name="amber_threshold" value="{{ setting.amber_threshold }}" min="1" max="100" required>
+      <small style="color: #777;">Default: 70 (Scores &ge; 70 will be Green)</small>
+    </div>
+
+    <div style="margin-bottom: 18px;">
+      <label style="font-weight: 700;">Consecutive Red Days For Auto-Alert</label>
+      <input type="number" name="red_consecutive_days" value="{{ setting.red_consecutive_days }}" min="1" max="30" required>
+      <small style="color: #777;">Triggers a silent alert to the Medical team when reached.</small>
+    </div>
+
+    <div style="margin-bottom: 24px;">
+      <label style="font-weight: 700;">Default Emoji Set (comma separated, values 1 to 5)</label>
+      <input type="text" name="default_emoji_set" value="{{ setting.default_emoji_set|join:',' }}">
+      <small style="color: #777;">Default: 😫,😕,😐,🙂,😄</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

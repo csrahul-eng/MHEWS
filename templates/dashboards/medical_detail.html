@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Detail — Medical Team{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <div>
+    <h2 style="margin: 0;">{{ employee.username }}'s Health Profile 🩺</h2>
+    <p style="color: #666; margin: 4px 0 0 0;">
+      Group: <strong>{{ employee.group.name|default:"Unassigned" }}</strong> &bull; Confidential medical view
+    </p>
+  </div>
+  <a href="{% url 'medical_dashboard' %}" class="btn" style="background: #EEE;">&larr; Back to Employees</a>
+</div>
+
+{% if alerts %}
+  <div class="card" style="border-left: 6px solid var(--coral);">
+    <h3 style="margin-top: 0;">Alert History</h3>
+    <ul>
+      {% for alert in alerts %}
+        <li>
+          <strong>{{ alert.created|date:"M d, Y" }} [{{ alert.kind }}]:</strong> {{ alert.reason }}
+          {% if alert.resolved %}<span style="color: #6BCB77;">(Resolved)</span>{% else %}<span style="color: #FF6B6B;">(Pending)</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<h3 style="margin-top: 28px;">Daily Check-In History & Specific Answers</h3>
+{% for card in history_cards %}
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #EEE5D8; padding-bottom: 8px;">
+      <div>
+        <strong style="font-size: 1.15rem;">{{ card.checkin.date|date:"F j, Y" }}</strong>
+        <span style="margin-left: 12px;">Score: <strong>{{ card.checkin.score }}</strong>/100</span>
+      </div>
+      <div>
+        <span class="badge badge-{{ card.checkin.risk }}">{{ card.checkin.risk }}</span>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>Dimension</th>
+          <th>Polarity</th>
+          <th>Raw Rating (1–5)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ans in card.answers %}
+          <tr>
+            <td>{{ ans.text }}</td>
+            <td><span style="text-transform: capitalize;">{{ ans.dimension }}</span></td>
+            <td>
+              {% if ans.polarity == 'positive' %}
+                <span style="color: #6BCB77;">Positive</span>
+              {% else %}
+                <span style="color: #FF6B6B;">Negative (inverted)</span>
+              {% endif %}
+            </td>
+            <td style="font-weight: 700;">{{ ans.value }} / 5</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% empty %}
+  <div class="card" style="text-align: center; color: #888; padding: 30px;">
+    No check-ins submitted by this employee yet.
+  </div>
+{% endfor %}
+{% endblock %}

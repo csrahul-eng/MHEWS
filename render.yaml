@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: moodmate
+    env: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn moodmate.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: RENDER
+        value: "true"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true

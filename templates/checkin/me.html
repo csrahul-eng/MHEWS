@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wellbeing — MoodMate{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 24px;">
+  <div class="card" style="flex: 1; min-width: 250px; text-align: center;">
+    <h4 style="margin: 0; color: #888;">Latest Score</h4>
+    {% if latest %}
+      <div style="font-size: 3rem; font-weight: 800; color: var(--plum); margin: 8px 0;">
+        {{ latest.score }}<span style="font-size: 1.2rem; font-weight: 600;">/100</span>
+      </div>
+      <div>
+        <span class="badge badge-{{ latest.risk }}">{{ latest.risk }}</span>
+      </div>
+    {% else %}
+      <p style="margin-top: 14px; color: #999;">No check-ins yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card" style="flex: 1; min-width: 250px; text-align: center;">
+    <h4 style="margin: 0; color: #888;">Current Streak</h4>
+    <div style="font-size: 3rem; font-weight: 800; color: var(--coral); margin: 8px 0;">
+      🔥 {{ streak }}
+    </div>
+    <span style="color: #666; font-size: 0.95rem;">consecutive active days</span>
+  </div>
+</div>
+
+{% if recs %}
+  <div class="card" style="border-left: 6px solid var(--mint);">
+    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+      💡 Gentle Recommendations For Today
+    </h3>
+    <ul style="padding-left: 20px; margin-bottom: 0;">
+      {% for tip in recs %}
+        <li style="margin-bottom: 8px; font-size: 1.05rem;">{{ tip }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top: 0;">My Wellbeing Journey 📈</h3>
+  {% if checkins %}
+    <div style="height: 300px; position: relative;">
+      <canvas id="wellbeingChart"></canvas>
+    </div>
+  {% else %}
+    <p style="color: #888;">Complete your first daily check-in to see your personal trend line!</p>
+    <a href="{% url 'employee_checkin' %}" class="btn btn-primary" style="margin-top: 10px;">Take Check-in</a>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if checkins %}
+<script>
+  const dates = {{ chart_dates_json|safe }};
+  const scores = {{ chart_scores_json|safe }};
+
+  const ctx = document.getElementById('wellbeingChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [{
+        label: 'Wellbeing Score',
+        data: scores,
+        borderColor: '#FF6B6B',
+        backgroundColor: 'rgba(255, 107, 107, 0.15)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: '#FF6B6B',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 0,
+          max: 100,
+          grid: { display: false }
+        },
+        x: {
+          grid: { display: false }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

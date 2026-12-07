@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}HR Overview — MoodMate{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <div>
+    <h2 style="margin: 0;">Group Overview 🏢</h2>
+    {% if group %}
+      <p style="color: #666; margin: 4px 0 0 0;">Viewing anonymized aggregates for <strong>{{ group.name }}</strong></p>
+    {% endif %}
+  </div>
+  <a href="{% url 'hr_flagged' %}" class="btn btn-secondary">
+    View Flagged & Referrals &rarr;
+  </a>
+</div>
+
+{% if no_group %}
+  <div class="card" style="text-align: center;">
+    <h3>No Group Assigned</h3>
+    <p>Your HR account is not assigned to any group yet. Please contact an admin.</p>
+  </div>
+{% elif k_anonymity_blocked %}
+  <div class="card" style="text-align: center; border-left: 6px solid var(--sunny);">
+    <h3>Privacy Guard Active 🛡️</h3>
+    <p style="font-size: 1.1rem; color: #555;">
+      Your group currently has only <strong>{{ group_size }}</strong> employee{{ group_size|pluralize }}.
+    </p>
+    <p style="color: #777;">
+      To protect employee anonymity, group analytics require at least <strong>3 members</strong> (k-anonymity rule).
+    </p>
+  </div>
+{% else %}
+  <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 24px;">
+    <div class="card" style="flex: 1; min-width: 220px; text-align: center;">
+      <h4 style="margin: 0; color: #888;">Group Average Score</h4>
+      <div style="font-size: 3rem; font-weight: 800; color: var(--coral); margin: 8px 0;">
+        {{ avg_score }}
+      </div>
+      <span style="color: #666;">across all submitted check-ins</span>
+    </div>
+
+    <div class="card" style="flex: 1; min-width: 220px; text-align: center;">
+      <h4 style="margin: 0; color: #888;">Red Risk Count</h4>
+      <div style="font-size: 3rem; font-weight: 800; color: #FF4757; margin: 8px 0;">
+        {{ red_count }}
+      </div>
+      <span style="color: #666;">total red check-ins</span>
+    </div>
+
+    <div class="card" style="flex: 1; min-width: 220px; text-align: center;">
+      <h4 style="margin: 0; color: #888;">Group Size</h4>
+      <div style="font-size: 3rem; font-weight: 800; color: var(--sky); margin: 8px 0;">
+        {{ group_size }}
+      </div>
+      <span style="color: #666;">active employees</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top: 0;">Group Wellbeing Trend 📊</h3>
+    <div style="height: 300px; position: relative;">
+      <canvas id="groupChart"></canvas>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if not no_group and not k_anonymity_blocked %}
+<script>
+  const dates = {{ chart_dates_json|safe }};
+  const scores = {{ chart_scores_json|safe }};
+
+  const ctx = document.getElementById('groupChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [{
+        label: 'Group Avg Wellbeing',
+        data: scores,
+        borderColor: '#4D96FF',
+        backgroundColor: 'rgba(77, 150, 255, 0.15)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: '#4D96FF',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 100, grid: { display: false } },
+        x: { grid: { display: false } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
